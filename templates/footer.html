@@ -13,7 +13,10 @@
         <h4>Browse</h4>
         <ul>
           <li><a href="{{ config.base_url | safe }}/projects/">Research projects</a></li>
+          {%- set tags = get_taxonomy(kind="tags", required=false) %}
+          {%- if tags and tags.items | length > 0 %}
           <li><a href="{{ config.base_url | safe }}/tags/">Posts by tag</a></li>
+          {%- endif %}
           <li><a href="{{ config.base_url | safe }}/feed.xml">RSS feed</a></li>
         </ul>
       </div>
