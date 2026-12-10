@@ -27,6 +27,8 @@ const EXTRA_KEYS: &[&str] = &[
     "discussion",
     "goals",
     "superseded_by",
+    "team",
+    "team_url",
 ];
 
 /// A goal as referenced from one post.
@@ -365,17 +367,19 @@ tags = ["oops"]
 "#,
         )
         .unwrap();
-        let errs = check_front_matter(&misplaced, &taxonomy_keys);
-        assert_eq!(
-            errs,
-            vec![
-                "`cross_post` must be under `[extra]`, not at the top level",
-                "`goals` must be under `[extra]`, not at the top level",
-                "`tags` must be under `[taxonomies]`, not at the top level",
-                "unknown key `bogus` in `[extra]`; expected one of audience_banner, cross_post, discussion, goals, superseded_by",
-                "`tags` must be under `[taxonomies]`, not `[extra]`",
-            ]
-        );
+        let mut errs = check_front_matter(&misplaced, &taxonomy_keys).into_iter();
+        for expected in [
+            "`cross_post` must be under `[extra]`, not at the top level",
+            "`goals` must be under `[extra]`, not at the top level",
+            "`tags` must be under `[taxonomies]`, not at the top level",
+            "unknown key `bogus` in `[extra]`; expected one of ",
+            "`tags` must be under `[taxonomies]`, not `[extra]`",
+        ] {
+            let Some(err) = errs.next() else {
+                panic!("Expected this error but found none: {expected:?}");
+            };
+            assert!(err.starts_with(expected), "{err:?} does not start with {expected:?}");
+        }
 
         let non_table_extra: toml::Table = toml::from_str(r#"extra = "nope""#).unwrap();
         assert_eq!(

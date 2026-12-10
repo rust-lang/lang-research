@@ -52,12 +52,14 @@ description = "A one or two sentence summary."
 tags = ["some-topic"]
 [extra]
 # All optional:
-goals = ["field-projections"]   # project goals this post is about
+goals = ["field-projections"]         # project goals this post is about
 discussion = "https://rust-lang.zulipchat.com/#narrow/..."  # Zulip topic for feedback
-cross_post = "https://example.com/my-original-post"       # becomes rel=canonical
-# updated = 2026-11-10        (top-level, next to `date`)
+cross_post = "https://example.com/my-original-post"         # becomes rel=canonical
+# updated = 2026-11-10                # shown next to `date`
 # superseded_by = "/newer-post/"
-# audience_banner = false     # hide the "written for Project members" note
+# audience_banner = false             # hide the "written for Project members" note
+# team = "the lang-research team"     # add "on behalf of" to byline
+# team_url = "https://www.rust-lang.org/governance/teams/lang#team-lang-research"
 +++
 
 Your post here.
