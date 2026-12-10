@@ -4,11 +4,12 @@
   <div class="container flex flex-column flex-row-l justify-between-l">
     <div class="mw8-l">
       <p>
-        Posts about the research project <b>{{ page.title }}</b>.
+        Posts about the research project <b>{{ section.title }}</b>.
         This project is a Rust project goal: see its
-        <a href="{{ page.extra.doc_url | safe }}">{{ page.extra.latest_period }} goal document</a>
-        and <a href="{{ page.extra.issue_url | safe }}">tracking issue #{{ page.extra.issue }}</a>.
-        See <a href="{{ config.base_url | safe }}/projects/">all research projects</a>.
+        <a href="{{ section.extra.doc_url | safe }}">{{ section.extra.latest_period }} goal document</a>
+        and <a href="{{ section.extra.issue_url | safe }}">tracking issue #{{ section.extra.issue }}</a>.
+        You can follow these posts with the <a href="{{ config.base_url | safe }}{{ section.path | safe }}feed.xml">feed</a>
+        or see <a href="{{ config.base_url | safe }}/projects/">all research projects</a>.
       </p>
     </div>
   </div>
@@ -17,8 +18,8 @@
 <section id="posts" class="posts">
   <div class="w-100 mw-none ph3 mw8-m mw9-l center f3">
     <table class="post-list collapse w-100 f2-l f2-m f3-s">
-    {%- for path in page.extra.posts %}
-      {%- set p = get_page(path=path) %}
+    {%- set posts = [get_page(path=path) for path in section.extra.posts] | sort(attribute="date") | reverse %}
+    {%- for p in posts %}
       <tr>
         <td class="tr o-60 pr4 pr5-l bn">{{ p.date | date(format="%b %-d, %Y") }}</td>
         <td class="bn"><a href="{{ config.base_url | safe }}{{ p.path | safe }}">{{<escape_hbs input={p.title} />}}</a></td>

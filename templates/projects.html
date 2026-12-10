@@ -12,10 +12,11 @@
 <section id="posts" class="posts">
   <div class="w-100 mw-none ph3 mw8-m mw9-l center f3">
     <table class="post-list collapse w-100 f2-l f2-m f3-s">
-    {%- for goal in section.pages %}
+    {%- set projects = [get_section(path=sub, metadata_only=true) for sub in section.subsections] %}
+    {%- for goal in projects | sort(attribute="title") %}
       <tr>
         <td class="tr o-60 pr4 pr5-l w-30 bn">{{ goal.extra.posts | length }}&nbsp;post{{ goal.extra.posts | length | pluralize }}</td>
-        <td class="bn"><a href="{{ goal.permalink | safe }}">{{ goal.title }}</a></td>
+        <td class="bn"><a href="{{ config.base_url | safe }}{{ goal.path | safe }}">{{ goal.title }}</a></td>
       </tr>
     {%- endfor %}
     </table>

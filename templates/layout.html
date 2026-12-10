@@ -17,9 +17,16 @@
 {% if term -%}
   {% set feed_path = term.path -%}
   {% set feed_title = title -%}
-{% else -%}
+{% elif section.generate_feeds -%}
   {% set feed_path = section.path -%}
-  {% set feed_title = section.title -%}
+  {% if section.path == root.path -%}
+    {% set feed_title = section.title -%}
+  {% else -%}
+    {% set feed_title = section.title ~ " | " ~ root.title -%}
+  {% endif -%}
+{% else -%}
+  {% set feed_path = root.path -%}
+  {% set feed_title = root.title -%}
 {% endif -%}
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">

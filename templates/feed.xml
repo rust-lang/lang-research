@@ -1,15 +1,25 @@
+{% set root = get_section(path="_index.md", metadata_only=true) -%}
 {% if term -%}
-  {% set section = get_section(path="_index.md", metadata_only=true) -%}
   {% set tag = get_taxonomy_term(kind=taxonomy.name, term=term.name) -%}
   {% set feed_path = tag.path -%}
-  {% set feed_title = 'Posts tagged "' ~ tag.name ~ '" | ' ~ section.title -%}
+  {% set feed_title = 'Posts tagged "' ~ tag.name ~ '" | ' ~ root.title -%}
+  {% set feed_subtitle = root.description -%}
   {% set posts = tag.pages -%}
 {% else -%}
   {% set section_path = feed_url | trim_start(pat=config.base_url ~ "/") | trim_end(pat="feed.xml") -%}
   {% set section = get_section(path=section_path ~ "_index.md") -%}
   {% set feed_path = section.path -%}
-  {% set feed_title = section.title -%}
-  {% set posts = section.pages -%}
+  {% if section.path == root.path -%}
+    {% set feed_title = section.title -%}
+  {% else -%}
+    {% set feed_title = section.title ~ " | " ~ root.title -%}
+  {% endif -%}
+  {% set feed_subtitle = section.description -%}
+  {% if section.extra is containing(pat="posts") -%}
+    {% set posts = [get_page(path=p) for p in section.extra.posts] | sort(attribute="date") | reverse -%}
+  {% else -%}
+    {% set posts = section.pages -%}
+  {% endif -%}
 {% endif -%}
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
@@ -18,9 +28,9 @@
     <link href="{{ config.base_url | safe }}{{ feed_path | safe }}" rel="alternate" type="text/html" />
     <id>{{ config.base_url | safe }}{{ feed_path | safe }}</id>
     <title>{{ feed_title }}</title>
-    <subtitle>{{ section.description }}</subtitle>
+    <subtitle>{{ feed_subtitle }}</subtitle>
     <author>
-        <name>Maintained by {{ section.extra.maintained_by }}.</name>
+        <name>Maintained by {{ root.extra.maintained_by }}.</name>
         <uri>https://github.com/rust-lang/lang-research/</uri>
     </author>
     <updated>{{ now() | date(format="%Y-%m-%dT%H:%M:%S+00:00") }}</updated>
