@@ -9,7 +9,7 @@ team_url = "https://www.rust-lang.org/governance/teams/lang#team-lang-research"
 discussion = "https://rust-lang.zulipchat.com/#narrow/channel/213817-t-lang"
 +++
 
-Right now, Rust has many active language research projects -- on topics like field projections, in-place initialization, and pattern types, to name just a few. As those projects progress, ideas sometimes begin to "gel" and are worth sharing with the rest of the Project. Rust has a tradition of using blog posts to do this, but we've never put them together in one place.
+Right now, Rust has many active language research projects -- on topics like field projections, in-place initialization, and the `Try` trait, to name just a few. As those projects progress, ideas sometimes begin to "gel" and are worth sharing with the rest of the Project. Rust has a tradition of using blog posts to do this, but we've never put them together in one place.
 
 We're excited to announce the Rust Lang Research blog. The blog is meant to collect and organize technical writing and design explorations from people working on language research as part of the Rust Project.
 
