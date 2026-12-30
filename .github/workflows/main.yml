@@ -98,7 +98,7 @@ jobs:
     if: ${{ github.ref == 'refs/heads/main' }}
     needs: [goals, spelling, build]
     permissions:
-      pages: write
+      pages: write # Required by `actions/deploy-pages` to deploy to Pages.
       id-token: write
     runs-on: ubuntu-latest
     environment:
