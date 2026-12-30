@@ -9,6 +9,7 @@ on:
   schedule:
     - cron: '17 6 * * *'
 
+permissions: {}
 
 env:
   ZOLA_VERSION: v0.23.6
