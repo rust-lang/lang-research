@@ -33,7 +33,10 @@ impl Period {
         if year.len() != 4 {
             return None;
         }
-        Some(Period { year: year.parse().ok()?, half })
+        Some(Period {
+            year: year.parse().ok()?,
+            half,
+        })
     }
 }
 
@@ -92,22 +95,28 @@ pub struct GoalsIndex {
 /// Errors from resolving a goal reference in a post.
 #[derive(Debug, PartialEq, Eq)]
 pub enum ResolveError {
-    Unknown { reference: String, suggestions: Vec<String> },
-    Ambiguous { reference: String, choices: Vec<String> },
+    Unknown {
+        reference: String,
+        suggestions: Vec<String>,
+    },
+    Ambiguous {
+        reference: String,
+        choices: Vec<String>,
+    },
 }
 
 impl fmt::Display for ResolveError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ResolveError::Unknown { reference, suggestions } => {
+            ResolveError::Unknown {
+                reference,
+                suggestions,
+            } => {
                 write!(f, "unknown project goal `{reference}`")?;
                 if !suggestions.is_empty() {
                     write!(f, "; did you mean one of: {}?", suggestions.join(", "))?;
                 }
-                write!(
-                    f,
-                    " (goals without a tracking issue can't be linked yet)"
-                )
+                write!(f, " (goals without a tracking issue can't be linked yet)")
             }
             ResolveError::Ambiguous { reference, choices } => write!(
                 f,
@@ -135,7 +144,12 @@ pub fn parse_goal_doc(period: Period, slug: &str, text: &str) -> Option<GoalDoc>
         let digits: String = after.chars().take_while(|c| c.is_ascii_digit()).collect();
         digits.parse().ok()
     })?;
-    Some(GoalDoc { period, slug: slug.to_string(), title, issue })
+    Some(GoalDoc {
+        period,
+        slug: slug.to_string(),
+        title,
+        issue,
+    })
 }
 
 /// Read every goal document under `<goals_repo>/src/<period>/*.md`.
@@ -185,7 +199,10 @@ impl GoalsIndex {
         // the more recent goal keeps it and older ones get `-<period>` appended.
         let mut by_slug: BTreeMap<String, Vec<u64>> = BTreeMap::new();
         for (issue, doc) in &latest {
-            by_slug.entry(doc.slug.to_lowercase()).or_default().push(*issue);
+            by_slug
+                .entry(doc.slug.to_lowercase())
+                .or_default()
+                .push(*issue);
         }
         let mut canonical: BTreeMap<u64, String> = BTreeMap::new();
         for (slug, mut issues) in by_slug {
@@ -218,7 +235,10 @@ impl GoalsIndex {
                     title: doc.title.clone(),
                     latest_period: doc.period.clone(),
                     periods,
-                    doc_url: format!("https://goals.rust-lang.org/{}/{}.html", doc.period, doc.slug),
+                    doc_url: format!(
+                        "https://goals.rust-lang.org/{}/{}.html",
+                        doc.period, doc.slug
+                    ),
                     issue_url: format!("https://github.com/rust-lang/goals/issues/{issue}"),
                 },
             );
@@ -229,7 +249,9 @@ impl GoalsIndex {
             index.aliases.insert(canonical[issue].clone(), id.clone());
             for d in docs {
                 let slug = d.slug.to_lowercase();
-                index.aliases.insert(format!("{slug}@{}", d.period), id.clone());
+                index
+                    .aliases
+                    .insert(format!("{slug}@{}", d.period), id.clone());
                 slug_issues.entry(slug).or_default().insert(*issue);
             }
         }
@@ -279,12 +301,20 @@ impl GoalsIndex {
         let mut scored: Vec<(usize, &str)> = self
             .aliases
             .keys()
-            .filter(|a| !a.contains('@') && !a.starts_with(|c: char| c.is_ascii_digit()) && !a.starts_with("goals#"))
+            .filter(|a| {
+                !a.contains('@')
+                    && !a.starts_with(|c: char| c.is_ascii_digit())
+                    && !a.starts_with("goals#")
+            })
             .map(|a| (strsim::levenshtein(key, a), a.as_str()))
             .filter(|(d, _)| *d <= key.len().max(3) / 2)
             .collect();
         scored.sort();
-        scored.into_iter().take(3).map(|(_, a)| a.to_string()).collect()
+        scored
+            .into_iter()
+            .take(3)
+            .map(|(_, a)| a.to_string())
+            .collect()
     }
 }
 
@@ -331,7 +361,14 @@ mod tests {
     #[test]
     fn renamed_goal_resolves_from_any_slug() {
         let idx = sample();
-        for r in ["in-place-init", "in-place-initialization", "IN-PLACE-INIT", "goals#395", "395", "#395"] {
+        for r in [
+            "in-place-init",
+            "in-place-initialization",
+            "IN-PLACE-INIT",
+            "goals#395",
+            "395",
+            "#395",
+        ] {
             let g = idx.resolve(r).unwrap();
             assert_eq!(g.issue, 395, "{r}");
             assert_eq!(g.canonical_slug, "in-place-init");
@@ -353,7 +390,10 @@ mod tests {
             err,
             ResolveError::Ambiguous {
                 reference: "macro-improvements".into(),
-                choices: vec!["macro-improvements@2024h2".into(), "macro-improvements@2026".into()],
+                choices: vec![
+                    "macro-improvements@2024h2".into(),
+                    "macro-improvements@2026".into()
+                ],
             }
         );
         assert_eq!(idx.resolve("macro-improvements@2026").unwrap().issue, 629);
@@ -368,7 +408,10 @@ mod tests {
         let idx = sample();
         match idx.resolve("field-projection").unwrap_err() {
             ResolveError::Unknown { suggestions, .. } => {
-                assert_eq!(suggestions.first().map(String::as_str), Some("field-projections"))
+                assert_eq!(
+                    suggestions.first().map(String::as_str),
+                    Some("field-projections")
+                )
             }
             e => panic!("unexpected {e:?}"),
         }
@@ -382,7 +425,12 @@ mod tests {
         assert_eq!(d.title, "Field projections");
 
         let old = "# Old\n| Tracking issue | [rust-lang/rust-project-goals#123] |\n";
-        assert_eq!(parse_goal_doc(Period::parse("2024h2").unwrap(), "old", old).unwrap().issue, 123);
+        assert_eq!(
+            parse_goal_doc(Period::parse("2024h2").unwrap(), "old", old)
+                .unwrap()
+                .issue,
+            123
+        );
 
         let none = "# Not accepted\n| Point of contact | @x |\n";
         assert!(parse_goal_doc(Period::parse("2026").unwrap(), "x", none).is_none());
