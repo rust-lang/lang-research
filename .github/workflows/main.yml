@@ -9,6 +9,7 @@ on:
   schedule:
     - cron: '17 6 * * *'
 
+permissions: {}
 
 env:
   ZOLA_VERSION: v0.23.6
@@ -18,8 +19,10 @@ jobs:
     name: Project goal references
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo test --workspace
       - run: git clone --depth 1 https://github.com/rust-lang/goals .goals-checkout
       # Fails if a post refers to an unknown or ambiguous goal.
@@ -28,7 +31,9 @@ jobs:
   spelling:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Exclude cross-posts from spell check
         run: |
           python3 - <<'EOF'
@@ -71,8 +76,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Generate project goal data and pages
         run: |
           git clone --depth 1 https://github.com/rust-lang/goals .goals-checkout
@@ -85,9 +92,11 @@ jobs:
       - run: zola check --skip-external-links
       # Build for wherever this repository's Pages site lives, so forks
       # (e.g. a personal preview at <user>.github.io/lang-research) work too.
-      - run: zola build --base-url "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+      - run: zola build --base-url "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_EVENT_REPOSITORY_NAME}"
+        env:
+          GITHUB_EVENT_REPOSITORY_NAME: ${{ github.event.repository.name }}
       - run: touch public/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: public
 
@@ -95,15 +104,15 @@ jobs:
     if: ${{ github.ref == 'refs/heads/main' }}
     needs: [goals, spelling, build]
     permissions:
-      pages: write
-      id-token: write
+      pages: write # Required by `actions/deploy-pages` to deploy to Pages.
+      id-token: write # Required by `actions/deploy-pages` to verify the deployment originates from an appropriate source.
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
 
   # Summary job used as the single required status check.
   conclusion:
