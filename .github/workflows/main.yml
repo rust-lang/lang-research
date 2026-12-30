@@ -18,7 +18,7 @@ jobs:
     name: Project goal references
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --workspace
       - run: git clone --depth 1 https://github.com/rust-lang/goals .goals-checkout
@@ -28,7 +28,7 @@ jobs:
   spelling:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Exclude cross-posts from spell check
         run: |
           python3 - <<'EOF'
@@ -71,7 +71,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: Swatinem/rust-cache@v2
       - name: Generate project goal data and pages
         run: |
