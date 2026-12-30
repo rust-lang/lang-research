@@ -15,7 +15,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use goals_index::{read_goal_docs, Goal, GoalsIndex};
+use goals_index::{Goal, GoalsIndex, read_goal_docs};
 use serde::Serialize;
 
 /// Custom front-matter keys defined by this repository under `[extra]`.
@@ -27,6 +27,8 @@ const EXTRA_KEYS: &[&str] = &[
     "discussion",
     "goals",
     "superseded_by",
+    "team",
+    "team_url",
 ];
 
 /// A goal as referenced from one post.
@@ -71,7 +73,10 @@ fn run(goals_repo: &Path, site: &Path) -> Result<bool, Box<dyn std::error::Error
     // goals it refers to, for templates.
     let mut post_goals: BTreeMap<String, Vec<PostGoal>> = BTreeMap::new();
     for post in posts(&content)? {
-        let rel = post.strip_prefix(&content)?.to_string_lossy().replace('\\', "/");
+        let rel = post
+            .strip_prefix(&content)?
+            .to_string_lossy()
+            .replace('\\', "/");
         let display = post.strip_prefix(site).unwrap_or(&post);
         let Some(front) = parse_front_matter(&post)? else {
             continue;
@@ -108,7 +113,10 @@ fn run(goals_repo: &Path, site: &Path) -> Result<bool, Box<dyn std::error::Error
         "ambiguous": index.ambiguous,
         "post_goals": post_goals,
     });
-    fs::write(site.join("data/goals.json"), serde_json::to_string_pretty(&data)?)?;
+    fs::write(
+        site.join("data/goals.json"),
+        serde_json::to_string_pretty(&data)?,
+    )?;
 
     let goals_dir = site.join("content/projects");
     if goals_dir.exists() {
@@ -222,7 +230,9 @@ fn check_front_matter(front: &toml::Table, taxonomy_keys: &[String]) -> Vec<Stri
     let mut errors = Vec::new();
     for key in EXTRA_KEYS {
         if front.contains_key(*key) {
-            errors.push(format!("`{key}` must be under `[extra]`, not at the top level"));
+            errors.push(format!(
+                "`{key}` must be under `[extra]`, not at the top level"
+            ));
         }
     }
     for key in taxonomy_keys {
@@ -260,7 +270,11 @@ fn goal_refs(front: &toml::Table) -> Vec<String> {
         .get("extra")
         .and_then(|e| e.get("goals"))
         .and_then(|g| g.as_array())
-        .map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect())
+        .map(|a| {
+            a.iter()
+                .filter_map(|v| v.as_str().map(String::from))
+                .collect()
+        })
         .unwrap_or_default()
 }
 
@@ -365,17 +379,22 @@ tags = ["oops"]
 "#,
         )
         .unwrap();
-        let errs = check_front_matter(&misplaced, &taxonomy_keys);
-        assert_eq!(
-            errs,
-            vec![
-                "`cross_post` must be under `[extra]`, not at the top level",
-                "`goals` must be under `[extra]`, not at the top level",
-                "`tags` must be under `[taxonomies]`, not at the top level",
-                "unknown key `bogus` in `[extra]`; expected one of audience_banner, cross_post, discussion, goals, superseded_by",
-                "`tags` must be under `[taxonomies]`, not `[extra]`",
-            ]
-        );
+        let mut errs = check_front_matter(&misplaced, &taxonomy_keys).into_iter();
+        for expected in [
+            "`cross_post` must be under `[extra]`, not at the top level",
+            "`goals` must be under `[extra]`, not at the top level",
+            "`tags` must be under `[taxonomies]`, not at the top level",
+            "unknown key `bogus` in `[extra]`; expected one of ",
+            "`tags` must be under `[taxonomies]`, not `[extra]`",
+        ] {
+            let Some(err) = errs.next() else {
+                panic!("Expected this error but found none: {expected:?}");
+            };
+            assert!(
+                err.starts_with(expected),
+                "{err:?} does not start with {expected:?}"
+            );
+        }
 
         let non_table_extra: toml::Table = toml::from_str(r#"extra = "nope""#).unwrap();
         assert_eq!(
