@@ -1,42 +1,51 @@
 # Rust Lang Research
 
 Research notes from people working on the design of the Rust language.
+
 Members of the Rust Project use this blog to share ideas that are still taking
-shape. Its main audience is the Project itself.
+shape. Its goals are to
 
-The site is built with [Zola](https://www.getzola.org/) (v0.23.6). Its
-templates are derived from [blog.rust-lang.org](https://github.com/rust-lang/blog.rust-lang.org);
-see [UPSTREAM.md](UPSTREAM.md).
+* **Build a foundation for discussion**: Each post should accurately represent
+  an idea that can serve as the basis for discussion. Write so that people
+  working on related areas in language design can understand, now and in the
+  future.
+* **Be from the Project, for the Project**: Posts are submitted by
+  active members of lang goals or subteams. That group is also the intended
+  audience.
+* **Embrace imperfection**: Posts capture an author's thinking at one point in
+  time, not official lang team decisions or accepted proposals. Favor writing
+  things down over perfection or absolute truth.
 
-## Building
+We encourage project working on language research to cross-post here from their
+personal blogs. This blog is meant to aid discoverability, not divert effort
+away from something that is already working.
 
-```sh
-zola serve --open
-```
+### When should I submit a post?
 
-If you use [mise](https://mise.jdx.dev), `mise run serve` (and `mise run zola`)
-use the pinned Zola version and generate project goal data automatically.
+You might submit a post if you're working on a lang goal and:
 
-The site builds without project goal data, but goal links and goal pages only
-appear after you generate it:
+* A design meeting or Zulip discussion led to some important outcomes that are
+  only clear to a few people at the moment.
+* You've fleshed out an idea to a point where you think it's a promising
+  direction, and you've asked 1-2 people whose opinions you trust for feedback.
+* You explored one direction long enough to find problems that anyone who
+  pursues it in the future should know about.
+* You notice that active design discussions keep referencing an idea that was
+  never captured on the blog.
 
-```sh
-mise run goals
+If you are a community member not directly working on a project goal, please do
+not submit posts here unless asked by someone working on that goal. You are
+welcome to share them in Zulip instead.
 
-# run periodically to pull the latest goals and regenerate
-mise run goals-update
-```
+### What about project goal updates?
 
-Or you can run it manually:
+Project goal updates are for iterative high-level updates about a project goal.
+Use this blog when you want to dive deeper into a design topic (typically 1000
+words or more), or to help document a design concept that you expect will be
+referred to in the future.
 
-```sh
-git clone --depth 1 https://github.com/rust-lang/goals .goals-checkout
-cargo run -p goals_index -- .goals-checkout
-
-# run periodically to pull the latest goals and regenerate
-git -C .goals-checkout pull
-cargo run -p goals_index -- .goals-checkout
-```
+When you write project goal updates, it's a good idea to summarize the topic of
+recent blog posts about the project goal and their contribution.
 
 ## Writing a post
 
@@ -92,6 +101,40 @@ posts by other authors.
 ### Merging
 
 Anyone with write access to this repository may merge their own post once CI passes.
+
+## Building
+
+The site is built with [Zola](https://www.getzola.org/) (v0.23.6). Its
+templates are derived from [blog.rust-lang.org](https://github.com/rust-lang/blog.rust-lang.org);
+see [UPSTREAM.md](UPSTREAM.md).
+
+```sh
+zola serve --open
+```
+
+If you use [mise](https://mise.jdx.dev), `mise run serve` (and `mise run zola`)
+use the pinned Zola version and generate project goal data automatically.
+
+The site builds without project goal data, but goal links and goal pages only
+appear after you generate it:
+
+```sh
+mise run goals
+
+# run periodically to pull the latest goals and regenerate
+mise run goals-update
+```
+
+Or you can run it manually:
+
+```sh
+git clone --depth 1 https://github.com/rust-lang/goals .goals-checkout
+cargo run -p goals_index -- .goals-checkout
+
+# run periodically to pull the latest goals and regenerate
+git -C .goals-checkout pull
+cargo run -p goals_index -- .goals-checkout
+```
 
 ## License
 
