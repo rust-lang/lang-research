@@ -1,6 +1,6 @@
 +++
 title = "Announcing the Rust Lang Research blog"
-date = 2026-12-14
+date = 2027-01-12
 authors = ["Tyler Mandry"]
 description = "Introducing the Rust Lang Research blog, its design values, and how to post to it."
 [extra]
